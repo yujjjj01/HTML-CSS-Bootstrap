@@ -389,6 +389,10 @@
                     SPA
                 </button>
 
+                <button class="rpg-filter-btn" data-filter="vue">
+                    Vue.js
+                </button>
+
                 <button class="rpg-filter-btn" data-filter="figma">
                     Figma互動遊戲設計
                 </button>
@@ -490,7 +494,7 @@
 
                     },
                     {
-                        cat: "HTML · CSS · JAVASCRIPT · JQUERY · AJAX · CRUD · API · AI", title: "CH8_產品列表與庫存管理 CRUD-FlaskAPI-AI協作", date: "2026 / 11 / 27", href: "20261110_CH8_Forms-CRUD-R-AI-use-FlashAPI.html", tags: ["forms", "ai","data-api"],
+                        cat: "HTML · CSS · JAVASCRIPT · JQUERY · AJAX · CRUD · API · AI", title: "CH8_產品列表與庫存管理 CRUD-FlaskAPI-AI協作", date: "2026 / 11 / 27", href: "20261110_CH8_Forms-CRUD-R-AI-use-FlashAPI.html", tags: ["forms", "ai", "data-api"],
                         desc: "本次作品延續 CRUD 資料管理概念，聚焦於 Read、Update、Delete 三個功能，使用 HTML、Bootstrap 與 jQuery 打造產品列表與庫存管理頁面。透過 AJAX GET 取得後端 API 的產品資料，以自訂分頁函式每頁顯示 6 筆，並即時統計產品總數、庫存總量、庫存總價值與低庫存產品，使用者可自行調整低庫存門檻，系統會標示缺貨與低庫存警示並列出需補貨清單。更新功能以 Modal 表單搭配價格即時驗證（1～200 的整數）、數量滑桿與分類選單，經 AJAX PATCH 送出修改；刪除功能則結合 SweetAlert2 二次確認後發送 DELETE 請求。過程中也練習以跳脫處理避免資料含 HTML 造成破版，並加入 RWD 表格設計，熟悉前後端資料傳遞、非同步請求及畫面即時更新的完整流程。"
                     },
                     {
@@ -501,6 +505,23 @@
                         tags: ["figma", "game-ui"],
                         desc: "本次作品以「十三號煤燈偵探社」為主題，打造一個霧夜推理風格的互動網站。故事從序章展開：老探長三天前在霧夜裡失蹤，只留下一盞沒點亮的煤燈與四份沒結的舊案卷宗，玩家扮演口袋空空的新來學徒，每解開一案可獲得一枚燈芯碎片，湊齊四枚才能打開探長的保險櫃。介面以深墨綠底色搭配金黃標題，以及銅牌質感的「開始調查」按鈕，營造復古偵探事務所的氛圍，並提供「跳過」連結讓玩家略過序章。遊戲流程設計為「接案賺取賞金 → 前往商店購買工具 → 解開卡住的線索」，商店頁面包含商品列表與購物車功能，商品加入購物車時會顯示「已加入購物車」提示，商品圖片也統一換成寫實風格。完整練習「世界觀與劇情設計 → 介面風格 → 商店與購物車 → 遊戲流程串接」的互動網站製作。"
 
+                    },
+                    {
+                        cat: "VUE.JS · 前端框架 · 入門練習",
+                        title: "Vue.js 入門練習",
+                        date: "2026 / 12 / 09",
+                        href: "20261209-Vuejs.html",
+                        tags: ["vue", "bootstrap", "javascript"],
+                        desc: "本次作品以 Vue 3 搭配 Bootstrap，將 Vue.js 的核心語法整理成六個單元的入門練習頁。單元一 v-model 以帳號、密碼輸入框與縣市下拉選單，示範表單資料的雙向綁定，畫面會即時顯示輸入內容。單元二 v-bind 透過陣列與物件語法動態綁定 class，用勾選框切換圖片的響應式、陰影與圓角，並以下拉選單改變按鈕顏色。單元三 v-for 與 v-if 搭配 template 渲染商品清單，只列出價格大於 30 元的項目。單元四 v-on 實作反轉文字（支援 Enter 鍵觸發）、大小寫轉換，以及可依「全部、零食、水果、飲料」分類篩選商品的分頁籤。單元五動態綁定 classname，以單一變數控制方塊旋轉 45 度、60 度、150 度並可歸位，搭配 CSS transition 呈現平滑動畫。單元六 computed 以計算屬性即時反轉輸入文字，與 methods 的寫法做對照。完整練習「資料綁定 → 事件處理 → 條件與列表渲染 → 動態樣式 → 計算屬性」的 Vue 基礎流程。"
+
+                    },
+                    {
+                        cat: "VUE.JS · 前端框架 · 範例練習",
+                        title: "Vue.js 練習題",
+                        date: "2026 / 12 / 09",
+                        href: "20261209-Vuejs-ex01.html",
+                        tags: ["vue", "bootstrap", "javascript"],
+                        desc: "本次作品以 Vue 3 搭配 Bootstrap，製作一個點餐練習頁，把 v-model、v-if、v-for 三個核心語法串成一個完整情境。首先用 v-model 將核取方塊綁定到布林值，勾選「點麥當勞？」後，搭配 v-if 才會展開餐點選單，取消勾選則整個區塊從畫面移除。接著以 v-for 走訪 foodlist 陣列，動態產生大麥克、薯條（大）、冰炫風的核取方塊，並用 :id、:for、:value 做屬性綁定，讓每個選項的標籤與值都來自資料。所有勾選項目透過同一個 v-model 綁定到陣列，勾選時自動加入、取消時自動移除。最下方的「餐點確認」區塊再以 v-for 即時列出已選餐點並自動編號，畫面隨資料同步更新、完全不需操作 DOM。完整練習「布林值綁定 → 條件渲染 → 列表渲染 → 陣列雙向綁定」的 Vue 基礎流程。"
                     }
                 ];
             </script>
