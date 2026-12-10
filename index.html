@@ -527,7 +527,7 @@
                         cat: "VUE.JS · 前端框架 · 範例練習",
                         title: "Vue.js 代辦事項練習",
                         date: "2026 / 12 / 10",
-                        href: "20261210-Vuejs-ex01.html",
+                        href: "20261210-Vuejs-todos.html",
                         tags: ["vue", "bootstrap", "javascript"],
                         desc: "本次作品使用 Vue 3 搭配 Bootstrap，製作一個基礎代辦事項管理頁面，練習 Vue 的資料綁定、事件處理、條件渲染及列表渲染。首先透過 v-model 將輸入框與 newTodo 資料綁定，搭配 @keyup.enter、@keyup.esc 及 @click 事件，實現按下 Enter 新增任務、按下 Esc 清空輸入內容，以及點擊新增按鈕建立代辦事項。接著使用 v-for 走訪 todos 陣列，動態產生代辦事項清單，並透過 checkbox 的 v-model 綁定 completed 狀態，勾選後即可將任務標記為已完成，同時利用 :class 動態套用刪除線及文字顏色。上方提供「全部」、「進行中」、「已完成」三種篩選條件，透過 status 控制目前顯示的任務類型，再利用 computed 計算屬性搭配 filter() 篩選符合條件的資料，並即時計算尚未完成的任務數量。此外，編輯功能使用 cacheItem 與 cacheTitle 暫存目前選取的任務，透過 @dblclick 雙擊文字進入編輯模式，搭配 v-if 切換一般顯示畫面與編輯輸入框，支援 Enter 儲存及 Esc 取消。最後加入單筆任務刪除與清除所有任務功能，完整練習 Vue 3 的 v-model、v-for、v-if、事件綁定、動態 Class、computed、陣列操作及 CRUD 基礎應用。"
                     },
@@ -535,7 +535,7 @@
                         cat: "VUE.JS · 前端框架 · 整合應用",
                         title: "Vue.js 會員登入與代辦事項管理系統",
                         date: "2026 / 12 / 10",
-                        href: "20261210-Vuejs-ex02.html",
+                        href: "20261210-Vue-todos-use-member.html",
                         tags: ["vue", "bootstrap", "javascript", "localstorage", "sessionstorage", "flask", "api", "modal"],
                         desc: "本次作品使用 Vue 3 搭配 Bootstrap，製作一個結合會員註冊、會員登入及代辦事項管理的整合應用系統。首先使用 Bootstrap Navbar 建立網站導覽列，並透過 v-if、v-else 及 template 判斷目前會員登入狀態，動態顯示註冊、登入或登出按鈕，同時顯示目前使用者帳號及管理員身分。會員註冊與登入功能使用 Bootstrap Modal 製作彈出式視窗，並透過 v-model 綁定表單資料，搭配 HTML 表單驗證及 Vue methods，實現帳號、電子郵件、密碼、確認密碼及服務條款同意等欄位檢查。註冊時先驗證兩次密碼是否一致，再透過 fetch() 將資料以 JSON 格式傳送至 Flask API；登入時則將帳號與密碼傳送至後端進行驗證，取得 Auth-Token 後保存會員登入資訊，並支援記住我功能，使用 LocalStorage 或 SessionStorage 保存登入狀態。代辦事項部分延續 Vue 的資料綁定與事件處理，透過 v-model、v-for、v-if 及 computed 實現任務新增、完成狀態切換、全部／進行中／已完成篩選、單筆刪除、雙擊編輯及清除全部任務等功能。資料保存則依照訪客或會員帳號建立不同的 LocalStorage Key，搭配 JSON.stringify() 與 JSON.parse() 儲存及讀取各自的代辦事項，避免不同帳號的任務資料混在一起。此外，加入登入狀態恢復、Token 驗證、登出 API、操作成功與錯誤提示，以及註冊與登入 Modal 之間的切換功能。完整練習 Vue 3 資料綁定、條件渲染、事件處理、計算屬性、表單驗證、Bootstrap Modal、瀏覽器儲存機制、Fetch API 及前後端 Flask API 串接。"
                     }
