@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Todos - 代辦事項</title>
+
+    <!-- 若你的專案已有本機 Bootstrap / Font Awesome，可保留以下本機路徑 -->
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/all.min.css">
+    <link rel="stylesheet" href="CSS/myAllcss.css">
+
+    <style>
+        body {
+            background: #f5f6fa;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .modal-title {
+            font-weight: 700;
+        }
+
+        .auth-icon {
+            font-size: 45px;
+            color: #0d6efd;
+        }
+
+        .auth-form .form-control {
+            padding: 10px;
+        }
+
+        .auth-form label {
+            font-weight: 500;
+        }
+
+        .auth-switch {
+            color: #0d6efd;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-switch:hover {
+            text-decoration: underline;
+        }
+
+        .todo-card {
+            border: 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
+        }
+
+        .todo-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .todo-delete {
+            cursor: pointer;
+        }
+
+        .todo-delete:hover {
+            opacity: .7;
+        }
+
+        .user-status {
+            color: rgba(255, 255, 255, .85);
+        }
+
+        @media (max-width: 575px) {
+            .todo-title {
+                font-size: 1.45rem;
+            }
+
+            .card-footer {
+                gap: 12px;
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand my-font" href="#">
+                    <i class="fa-solid fa-list-check me-2"></i>My Todos
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+                    aria-controls="navbarMenu" aria-expanded="false" aria-label="切換導覽選單">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarMenu">
+                    <ul class="navbar-nav me-auto my-font">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" @click.prevent="status='all'">首頁</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 my-font">
+                        <span v-if="currentUser" class="user-status me-2">
+                            <i class="fa-solid fa-user me-1"></i>
+                            {{ currentUser.username }}
+                            <span v-if="currentUser.role === 'admin'" class="badge bg-warning text-dark ms-1">管理員</span>
+                        </span>
+
+                        <template v-if="!currentUser">
+                            <button class="btn btn-outline-light" type="button" data-bs-toggle="modal"
+                                data-bs-target="#registerModal">
+                                <i class="fa-solid fa-user-plus me-1"></i>註冊
+                            </button>
+                            <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                                data-bs-target="#loginModal">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i>登入
+                            </button>
+                        </template>
+                        <template v-else>
+                            <button class="btn btn-outline-light" type="button" @click="logout">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i>登出
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Todo App -->
+        <main class="container py-4">
+            <div class="todo-title my-font mb-3">{{ title }}</div>
+
+            <div v-if="notice.message" class="alert" :class="notice.type === 'error' ? 'alert-danger' : 'alert-success'"
+                role="alert">
+                {{ notice.message }}
+                <button type="button" class="btn-close float-end" aria-label="關閉" @click="notice.message=''"></button>
+            </div>
+
+            <div class="mb-3 text-muted my-font">
+                <span v-if="currentUser">目前以會員身分使用，代辦事項會依帳號保存在此瀏覽器。</span>
+                <span v-else>目前為訪客模式；登入後可使用會員功能。代辦事項會保存在此瀏覽器。</span>
+            </div>
+
+            <div class="input-group mb-3">
+                <span class="input-group-text my-font">代辦事項</span>
+                <input type="text" class="form-control" v-model.trim="newTodo" placeholder="請輸入要完成的事項"
+                    @keyup.enter="addTodo" @keyup.esc="newTodo=''">
+                <button class="btn btn-primary my-font" type="button" @click="addTodo">
+                    <i class="fa-solid fa-plus me-1"></i>新增
+                </button>
+            </div>
+
+            <div class="card todo-card">
+                <div class="card-header bg-white">
+                    <ul class="nav nav-tabs card-header-tabs my-font">
+                        <li class="nav-item">
+                            <button class="nav-link" :class="{active: status==='all'}" type="button"
+                                @click="status='all'">全部</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" :class="{active: status==='active'}" type="button"
+                                @click="status='active'">進行中</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" :class="{active: status==='completed'}" type="button"
+                                @click="status='completed'">已完成</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li v-for="item in filteredTodos" :key="item.id"
+                            class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                            <template v-if="editingId !== item.id">
+                                <div class="form-check flex-grow-1">
+                                    <input class="form-check-input" type="checkbox" :id="'todo-'+item.id"
+                                        v-model="item.completed" @change="saveTodos">
+                                    <label class="form-check-label my-font" :for="'todo-'+item.id"
+                                        :class="{completed:item.completed}" @dblclick="startEdit(item)">
+                                        {{ item.title }}
+                                    </label>
+                                    <div class="small text-muted mt-1">雙擊文字即可編輯</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-primary" type="button" title="編輯"
+                                        @click="startEdit(item)">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" type="button" title="刪除"
+                                        @click="removeTodo(item.id)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </template>
+
+                            <template v-else>
+                                <input class="form-control" type="text" v-model.trim="editingTitle"
+                                    @keyup.enter="finishEdit(item.id)" @keyup.esc="cancelEdit" :id="'edit-'+item.id">
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-success" type="button"
+                                        @click="finishEdit(item.id)">儲存</button>
+                                    <button class="btn btn-sm btn-secondary" type="button"
+                                        @click="cancelEdit">取消</button>
+                                </div>
+                            </template>
+                        </li>
+
+                        <li v-if="filteredTodos.length===0" class="list-group-item text-center text-muted py-4">
+                            目前沒有符合條件的代辦事項
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                    <span class="my-font">
+                        還有 <strong class="h4 text-danger">{{ uncompletedNum }}</strong> 筆任務未完成
+                    </span>
+                    <button class="btn btn-sm btn-outline-danger my-font" type="button" @click="clearAllTodos"
+                        :disabled="todos.length===0">
+                        <i class="fa-solid fa-broom me-1"></i>清除所有任務
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Register Modal -->
+        <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title my-font" id="registerModalLabel">
+                            <i class="fa-solid fa-user-plus me-2"></i>會員註冊
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="fa-solid fa-circle-user auth-icon"></i>
+                            <h5 class="mt-3 my-font">建立你的帳號</h5>
+                            <p class="text-muted my-font">歡迎加入 My Todos！</p>
+                        </div>
+
+                        <form class="auth-form" @submit.prevent="register">
+                            <div class="mb-3">
+                                <label for="registerUsername" class="form-label my-font">帳號</label>
+                                <input id="registerUsername" class="form-control" type="text"
+                                    v-model.trim="registerForm.username" minlength="3" maxlength="50"
+                                    autocomplete="username" placeholder="請設定登入帳號" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerEmail" class="form-label my-font">電子郵件</label>
+                                <input id="registerEmail" class="form-control" type="email"
+                                    v-model.trim="registerForm.email" autocomplete="email" placeholder="請輸入電子郵件"
+                                    required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerPassword" class="form-label my-font">密碼</label>
+                                <input id="registerPassword" class="form-control" type="password"
+                                    v-model="registerForm.password" minlength="8" autocomplete="new-password"
+                                    placeholder="至少 8 個字元" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerPasswordConfirm" class="form-label my-font">確認密碼</label>
+                                <input id="registerPasswordConfirm" class="form-control" type="password"
+                                    v-model="registerForm.confirmPassword" minlength="8" autocomplete="new-password"
+                                    placeholder="請再次輸入密碼" required>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms"
+                                    v-model="registerForm.agreed" required>
+                                <label class="form-check-label my-font" for="agreeTerms">
+                                    我同意網站服務條款與隱私權政策
+                                </label>
+                            </div>
+                            <button class="btn btn-primary w-100 my-font" type="submit" :disabled="authLoading">
+                                <span v-if="authLoading" class="spinner-border spinner-border-sm me-1"></span>
+                                <i v-else class="fa-solid fa-user-plus me-1"></i>
+                                {{ authLoading ? '處理中...' : '註冊帳號' }}
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 my-font">
+                            已經有帳號了？
+                            <a href="#" class="auth-switch"
+                                @click.prevent="switchAuthModal('registerModal','loginModal')">立即登入</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Modal -->
+        <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title my-font" id="loginModalLabel">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i>會員登入
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="fa-solid fa-circle-user auth-icon"></i>
+                            <h5 class="mt-3 my-font">歡迎回來！</h5>
+                            <p class="text-muted my-font">請使用帳號或電子郵件登入</p>
+                        </div>
+
+                        <form class="auth-form" @submit.prevent="login">
+                            <div class="mb-3">
+                                <label for="loginAccount" class="form-label my-font">帳號／電子郵件</label>
+                                <input id="loginAccount" class="form-control" type="text"
+                                    v-model.trim="loginForm.account" autocomplete="username" placeholder="請輸入帳號或電子郵件"
+                                    required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label my-font">密碼</label>
+                                <input id="loginPassword" class="form-control" type="password"
+                                    v-model="loginForm.password" autocomplete="current-password" placeholder="請輸入密碼"
+                                    required>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rememberMe"
+                                    v-model="loginForm.remember">
+                                <label class="form-check-label my-font" for="rememberMe">記住我</label>
+                            </div>
+                            <button class="btn btn-primary w-100 my-font" type="submit" :disabled="authLoading">
+                                <span v-if="authLoading" class="spinner-border spinner-border-sm me-1"></span>
+                                <i v-else class="fa-solid fa-right-to-bracket me-1"></i>
+                                {{ authLoading ? '登入中...' : '登入' }}
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 my-font">
+                            還沒有帳號？
+                            <a href="#" class="auth-switch"
+                                @click.prevent="switchAuthModal('loginModal','registerModal')">立即註冊</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap、Vue 3 -->
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8080';
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    title: '我的代辦事項',
+                    todos: [],
+                    newTodo: '',
+                    status: 'all',
+                    editingId: null,
+                    editingTitle: '',
+                    currentUser: null,
+                    authToken: '',
+                    authLoading: false,
+                    notice: { message: '', type: 'success' },
+                    registerForm: {
+                        username: '', email: '', password: '',
+                        confirmPassword: '', agreed: false
+                    },
+                    loginForm: { account: '', password: '', remember: false }
+                };
+            },
+
+            computed: {
+                uncompletedNum() {
+                    return this.todos.filter(todo => !todo.completed).length;
+                },
+                filteredTodos() {
+                    if (this.status === 'active') {
+                        return this.todos.filter(todo => !todo.completed);
+                    }
+                    if (this.status === 'completed') {
+                        return this.todos.filter(todo => todo.completed);
+                    }
+                    return this.todos;
+                }
+            },
+
+            methods: {
+                showNotice(message, type = 'success') {
+                    this.notice = { message, type };
+                },
+
+                getTodoStorageKey() {
+                    return this.currentUser
+                        ? `myTodos_user_${this.currentUser.id}`
+                        : 'myTodos_guest';
+                },
+
+                loadTodos() {
+                    try {
+                        const saved = localStorage.getItem(this.getTodoStorageKey());
+                        this.todos = saved ? JSON.parse(saved) : [];
+                        if (!Array.isArray(this.todos)) this.todos = [];
+                    } catch (error) {
+                        console.error('讀取代辦事項失敗：', error);
+                        this.todos = [];
+                    }
+                },
+
+                saveTodos() {
+                    localStorage.setItem(this.getTodoStorageKey(), JSON.stringify(this.todos));
+                },
+
+                addTodo() {
+                    const title = this.newTodo.trim();
+                    if (!title) {
+                        this.showNotice('請先輸入代辦事項。', 'error');
+                        return;
+                    }
+                    this.todos.unshift({
+                        id: (window.crypto && crypto.randomUUID)
+                            ? crypto.randomUUID()
+                            : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+                        title,
+                        completed: false
+                    });
+                    this.newTodo = '';
+                    this.saveTodos();
+                },
+
+                removeTodo(id) {
+                    this.todos = this.todos.filter(todo => todo.id !== id);
+                    if (this.editingId === id) this.cancelEdit();
+                    this.saveTodos();
+                },
+
+                clearAllTodos() {
+                    if (!this.todos.length) return;
+                    if (!window.confirm('確定要清除目前帳號的所有代辦事項嗎？')) return;
+                    this.todos = [];
+                    this.cancelEdit();
+                    this.saveTodos();
+                },
+
+                startEdit(item) {
+                    this.editingId = item.id;
+                    this.editingTitle = item.title;
+                },
+
+                finishEdit(id) {
+                    const title = this.editingTitle.trim();
+                    if (!title) {
+                        this.showNotice('代辦事項內容不可空白。', 'error');
+                        return;
+                    }
+                    const target = this.todos.find(todo => todo.id === id);
+                    if (target) {
+                        target.title = title;
+                        this.saveTodos();
+                    }
+                    this.cancelEdit();
+                },
+
+                cancelEdit() {
+                    this.editingId = null;
+                    this.editingTitle = '';
+                },
+
+                async apiRequest(path, options = {}) {
+                    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+                    if (this.authToken) headers['Auth-Token'] = this.authToken;
+
+                    let response;
+                    try {
+                        response = await fetch(`${API_URL}${path}`, {
+                            ...options,
+                            headers
+                        });
+                    } catch (error) {
+                        throw new Error('無法連線至伺服器，請確認 Flask 後端已啟動及 API 網址設定正確。');
+                    }
+
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(result.error || result.message || `伺服器錯誤（${response.status}）`);
+                    }
+                    return result;
+                },
+
+                async register() {
+                    if (this.registerForm.password !== this.registerForm.confirmPassword) {
+                        this.showNotice('兩次輸入的密碼不一致。', 'error');
+                        return;
+                    }
+                    if (!this.registerForm.agreed) {
+                        this.showNotice('請先同意服務條款與隱私權政策。', 'error');
+                        return;
+                    }
+
+                    this.authLoading = true;
+                    try {
+                        const result = await this.apiRequest('/member', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                username: this.registerForm.username,
+                                email: this.registerForm.email,
+                                password: this.registerForm.password
+                            })
+                        });
+
+                        this.registerForm = {
+                            username: '', email: '', password: '',
+                            confirmPassword: '', agreed: false
+                        };
+                        this.closeModal('registerModal');
+                        this.showNotice(result.message || '註冊成功，請登入。');
+                        this.loginForm.account = result.username || '';
+                        this.openModal('loginModal');
+                    } catch (error) {
+                        this.showNotice(error.message, 'error');
+                    } finally {
+                        this.authLoading = false;
+                    }
+                },
+
+                async login() {
+                    this.authLoading = true;
+                    try {
+                        const result = await this.apiRequest('/member/login', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                username: this.loginForm.account,
+                                password: this.loginForm.password
+                            })
+                        });
+
+                        this.currentUser = result.user;
+                        this.authToken = result.user.auth_token;
+                        const storage = this.loginForm.remember ? localStorage : sessionStorage;
+                        const otherStorage = this.loginForm.remember ? sessionStorage : localStorage;
+                        otherStorage.removeItem('myTodosAuth');
+                        storage.setItem('myTodosAuth', JSON.stringify({
+                            token: this.authToken,
+                            user: this.currentUser
+                        }));
+
+                        this.loadTodos();
+                        this.loginForm.password = '';
+                        this.closeModal('loginModal');
+                        this.showNotice(`登入成功，歡迎回來，${this.currentUser.username}！`);
+                    } catch (error) {
+                        this.showNotice(error.message, 'error');
+                    } finally {
+                        this.authLoading = false;
+                    }
+                },
+
+                async restoreLogin() {
+                    const saved = sessionStorage.getItem('myTodosAuth') ||
+                        localStorage.getItem('myTodosAuth');
+                    if (!saved) {
+                        this.loadTodos();
+                        return;
+                    }
+
+                    try {
+                        const auth = JSON.parse(saved);
+                        this.authToken = auth.token || '';
+                        const result = await this.apiRequest('/member/checktoken', { method: 'GET' });
+                        this.currentUser = result.user;
+                        this.loadTodos();
+                    } catch (error) {
+                        this.authToken = '';
+                        this.currentUser = null;
+                        localStorage.removeItem('myTodosAuth');
+                        sessionStorage.removeItem('myTodosAuth');
+                        this.loadTodos();
+                    }
+                },
+
+                async logout() {
+                    try {
+                        if (this.authToken) {
+                            await this.apiRequest('/member/logout', { method: 'POST' });
+                        }
+                    } catch (error) {
+                        console.warn('登出 API 回應：', error.message);
+                    } finally {
+                        localStorage.removeItem('myTodosAuth');
+                        sessionStorage.removeItem('myTodosAuth');
+                        this.authToken = '';
+                        this.currentUser = null;
+                        this.loadTodos();
+                        this.showNotice('已登出會員帳號。');
+                    }
+                },
+
+                openModal(id) {
+                    const element = document.getElementById(id);
+                    if (element && window.bootstrap) {
+                        bootstrap.Modal.getOrCreateInstance(element).show();
+                    }
+                },
+
+                closeModal(id) {
+                    const element = document.getElementById(id);
+                    if (element && window.bootstrap) {
+                        bootstrap.Modal.getOrCreateInstance(element).hide();
+                    }
+                },
+
+                switchAuthModal(fromId, toId) {
+                    this.closeModal(fromId);
+                    window.setTimeout(() => this.openModal(toId), 200);
+                }
+            },
+
+            mounted() {
+                this.restoreLogin();
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>
